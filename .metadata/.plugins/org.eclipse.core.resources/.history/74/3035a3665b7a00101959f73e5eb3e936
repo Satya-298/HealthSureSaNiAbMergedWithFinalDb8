@@ -1,0 +1,5 @@
+package com.infinite.ejb.provider.daoImpl;
+
+public class MedicalHistoryDaoImpl {
+
+}

@@ -1,0 +1,5 @@
+package com.infinite.jsf.provider.daoImpl;
+
+public class ProviderOtpDaoImpl {
+
+}

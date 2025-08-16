@@ -1,0 +1,340 @@
+package com.infinite.ejb.provider.daoImpl;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.ejb.Stateless;
+import javax.sql.DataSource;
+import com.infinite.ejb.provider.dao.MedicalHistoryDao;
+import com.infinite.ejb.provider.model.MedicalProcedure;
+import com.infinite.ejb.provider.model.Prescription;
+import com.infinite.ejb.provider.model.PrescribedMedicines;
+import com.infinite.ejb.provider.model.ProcedureTest;
+import com.infinite.ejb.provider.model.ProcedureDailyLog;
+import com.infinite.ejb.provider.model.ProcedureType;
+
+@Stateless
+public class MedicalHistoryDaoImpl implements MedicalHistoryDao {
+
+   
+
+    @Override
+    public List<MedicalProcedure> searchByHid(String doctorId, String hid, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "JOIN recipients r ON p.recipient_id = r.recipient_id " +
+                     "WHERE r.hid = ? AND p.doctor_id = ? AND p.procedure_type = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, hid);
+            stmt.setString(2, doctorId);
+            stmt.setString(3, type);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by HID", e);
+        }
+        return results;
+    }
+
+    @Override
+    public List<MedicalProcedure> searchByNameStartsWith(String doctorId, String prefix, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "JOIN recipients r ON p.recipient_id = r.recipient_id " +
+                     "WHERE p.doctor_id = ? AND p.procedure_type = ? " +
+                     "AND (LOWER(r.first_name) LIKE ? OR LOWER(r.last_name) LIKE ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            stmt.setString(2, type);
+            stmt.setString(3, prefix.toLowerCase() + "%");
+            stmt.setString(4, prefix.toLowerCase() + "%");
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by name starts with", e);
+        }
+        return results;
+    }
+
+    @Override
+    public List<MedicalProcedure> searchByNameContains(String doctorId, String substring, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "JOIN recipients r ON p.recipient_id = r.recipient_id " +
+                     "WHERE p.doctor_id = ? AND p.procedure_type = ? " +
+                     "AND (LOWER(r.first_name) LIKE ? OR LOWER(r.last_name) LIKE ?)";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            stmt.setString(2, type);
+            stmt.setString(3, "%" + substring.toLowerCase() + "%");
+            stmt.setString(4, "%" + substring.toLowerCase() + "%");
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by name contains", e);
+        }
+        return results;
+    }
+
+    @Override
+    public List<MedicalProcedure> searchByMobile(String doctorId, String mobile, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "JOIN recipients r ON p.recipient_id = r.recipient_id " +
+                     "WHERE p.doctor_id = ? AND p.procedure_type = ? AND r.mobile = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            stmt.setString(2, type);
+            stmt.setString(3, mobile);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by mobile", e);
+        }
+        return results;
+    }
+
+    @Override
+    public List<MedicalProcedure> searchByDoctorIdWithDetails(String doctorId, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "WHERE p.doctor_id = ? AND p.procedure_type = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            stmt.setString(2, type);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by doctor ID", e);
+        }
+        return results;
+    }
+    
+    @Override
+    public List<MedicalProcedure> searchByNameExactMatch(String doctorId, String name, String type) {
+        List<MedicalProcedure> results = new ArrayList<>();
+        String sql = "SELECT p.* FROM medical_procedures p " +
+                     "JOIN recipients r ON p.recipient_id = r.recipient_id " +
+                     "WHERE p.doctor_id = ? AND p.procedure_type = ? " +
+                     "AND (LOWER(CONCAT(r.first_name, ' ', r.last_name)) = ? " +
+                     "OR LOWER(CONCAT(r.last_name, ' ', r.first_name)) = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            stmt.setString(2, type);
+            stmt.setString(3, name.toLowerCase().trim());
+            stmt.setString(4, name.toLowerCase().trim());
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapMedicalProcedure(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error searching by exact name match", e);
+        }
+        return results;
+    }
+
+    @Override
+    public boolean doctorExists(String doctorId) {
+        String sql = "SELECT 1 FROM doctors WHERE doctor_id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, doctorId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error checking doctor existence", e);
+        }
+    }
+
+    @Override
+    public Prescription getPrescriptionWithDetails(String prescriptionId) {
+        String sql = "SELECT * FROM prescriptions WHERE prescription_id = ?";
+        Prescription prescription = null;
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, prescriptionId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    prescription = mapPrescription(rs);
+                    // Load associated medicines
+                    prescription.setPrescribedMedicines(getPrescribedMedicines(prescriptionId));
+                    // Load associated tests
+                    prescription.setTests(getProcedureTests(prescriptionId));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error getting prescription with details", e);
+        }
+        return prescription;
+    }
+    
+    @Override
+    public MedicalProcedure getProcedureWithLogs(String procedureId) {
+        String sql = "SELECT * FROM medical_procedures WHERE procedure_id = ?";
+        MedicalProcedure procedure = null;
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, procedureId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    procedure = mapMedicalProcedure(rs);
+                    // Load associated logs
+                    procedure.setLogs(getProcedureLogs(procedureId));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error getting procedure with logs", e);
+        }
+        return procedure;
+    }
+
+    // Helper methods for mapping ResultSet to model objects
+    
+    private MedicalProcedure mapMedicalProcedure(ResultSet rs) throws SQLException {
+        MedicalProcedure procedure = new MedicalProcedure();
+        procedure.setProcedureId(rs.getString("procedure_id"));
+        procedure.setProcedureDate(rs.getDate("procedure_date"));
+        procedure.setDiagnosis(rs.getString("diagnosis"));
+        procedure.setRecommendations(rs.getString("recommendations"));
+        procedure.setFromDate(rs.getDate("from_date"));
+        procedure.setToDate(rs.getDate("to_date"));
+        // Note: You'll need to set recipient and doctor by fetching their details separately
+        return procedure;
+    }
+    
+    private Prescription mapPrescription(ResultSet rs) throws SQLException {
+        Prescription prescription = new Prescription();
+        prescription.setPrescriptionId(rs.getString("prescription_id"));
+        prescription.setWrittenOn(rs.getDate("written_on"));
+        prescription.setStartDate(rs.getDate("start_date"));
+        prescription.setEndDate(rs.getDate("end_date"));
+        // Note: You'll need to set doctor by fetching their details separately
+        return prescription;
+    }
+    
+    private List<PrescribedMedicines> getPrescribedMedicines(String prescriptionId) throws SQLException {
+        List<PrescribedMedicines> medicines = new ArrayList<>();
+        String sql = "SELECT * FROM prescribed_medicines WHERE prescription_id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, prescriptionId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    PrescribedMedicines medicine = new PrescribedMedicines();
+                    medicine.setPrescribedId(rs.getString("prescribed_id"));
+                    medicine.setMedicineName(rs.getString("medicine_name"));
+                    medicine.setDosage(rs.getString("dosage"));
+                    medicine.setType(rs.getString("type"));
+                    medicine.setDuration(rs.getString("duration"));
+                    medicine.setStartDate(rs.getDate("start_date"));
+                    medicine.setEndDate(rs.getDate("end_date"));
+                    medicines.add(medicine);
+                }
+            }
+        }
+        return medicines;
+    }
+    
+    private List<ProcedureTest> getProcedureTests(String prescriptionId) throws SQLException {
+        List<ProcedureTest> tests = new ArrayList<>();
+        String sql = "SELECT * FROM procedure_tests WHERE prescription_id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, prescriptionId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ProcedureTest test = new ProcedureTest();
+                    test.setTestId(rs.getString("test_id"));
+                    test.setTestName(rs.getString("test_name"));
+                    test.setTestDate(rs.getDate("test_date"));
+                    test.setResultSummary(rs.getString("result_summary"));
+                    tests.add(test);
+                }
+            }
+        }
+        return tests;
+    }
+    
+    private List<ProcedureDailyLog> getProcedureLogs(String procedureId) throws SQLException {
+        List<ProcedureDailyLog> logs = new ArrayList<>();
+        String sql = "SELECT * FROM procedure_daily_logs WHERE procedure_id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, procedureId);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ProcedureDailyLog log = new ProcedureDailyLog();
+                    log.setLogId(rs.getString("log_id"));
+                    log.setLogDate(rs.getDate("log_date"));
+                    log.setVitals(rs.getString("vitals"));
+                    log.setNotes(rs.getString("notes"));
+                    logs.add(log);
+                }
+            }
+        }
+        return logs;
+    }
+}

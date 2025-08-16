@@ -1,0 +1,90 @@
+package com.infinite.ejb.provider.bean;
+
+import java.sql.SQLException;
+import java.sql.Time;
+import java.util.Date;
+import java.util.List;
+import javax.naming.NamingException;
+
+import com.infinite.ejb.provider.model.DoctorAvailability;
+import com.infinite.ejb.provider.model.Doctors;
+
+public class DoctorAvailabilityEjbImpl {
+
+    private static final DoctorAvailabilityJdbcBeanRemote remote;
+    
+    static {
+        try {
+            remote = DoctorAvailabilityRemoteHelper.lookupRemoteStatelessDoctorAvailability();
+        } catch (NamingException e) {
+            throw new RuntimeException("Failed to initialize EJB remote interface", e);
+        }
+    }
+
+    public String addAvailability(DoctorAvailability availability) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.addAvailability(availability);
+    }
+
+    public List<DoctorAvailability> getAvailabilityByDoctor(String doctorId)
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.getAvailabilityByDoctor(doctorId);
+    }
+
+    public List<DoctorAvailability> getAvailabilityByDate(Date selectedDate) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.getAvailabilityByDate(selectedDate);
+    }
+
+    public String updateAvailability(DoctorAvailability availability) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.updateAvailability(availability);
+    }
+
+    public String generateAvailabilityId() throws ClassNotFoundException, SQLException, NamingException {
+        return remote.generateAvailabilityId();
+    }
+
+    public boolean isDoctorUnderProvider(String doctorId)
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.isDoctorUnderProvider(doctorId);
+    }
+
+    public Doctors getDoctorById(String doctorId) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.getDoctorById(doctorId);
+    }
+
+    public boolean existsAvailability(String doctorId, Date availableDate) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.existsAvailability(doctorId, availableDate);
+    }
+
+    public List<DoctorAvailability> getAvailabilityByDateAndDoctor(Date selectedDate, String doctorId) 
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.getAvailabilityByDateAndDoctor(selectedDate, doctorId);
+    }
+
+    public boolean isAvailabilityExists(String doctorId, Date availableDate, Time startTime, Time endTime)
+            throws ClassNotFoundException, SQLException, NamingException {
+        return remote.isAvailabilityExists(doctorId, availableDate, startTime, endTime);
+    }
+	
+	public List<Date> getFutureAvailableDatesByDoctor(String doctorId) 
+			throws ClassNotFoundException, SQLException, NamingException {
+		return remote.getFutureAvailableDatesByDoctor(doctorId);
+	}
+	
+	public boolean deleteAvailabilityByDoctorAndDate(String doctorId, Date date, Time startTime, Time endTime)
+			throws ClassNotFoundException, SQLException, NamingException {
+		return remote.deleteAvailabilityByDoctorAndDate(doctorId, date, startTime, endTime);
+	}
+
+	public boolean deleteRecurringAvailability(String baseAvailabilityId) 
+			throws ClassNotFoundException, SQLException, NamingException {
+		return remote.deleteRecurringAvailability(baseAvailabilityId);
+	}
+	
+	public boolean deleteAvailabilityWithAppointments(String availabilityId, String reason)
+			throws ClassNotFoundException, SQLException, NamingException;
+}

@@ -1,0 +1,26 @@
+package com.infinite.ejb.provider.dao;
+
+import com.infinite.ejb.provider.model.MedicalProcedure;
+import com.infinite.ejb.provider.model.Prescription;
+import java.util.List;
+
+public interface MedicalHistoryDao {
+
+    List<MedicalProcedure> searchByHid(String doctorId, String hid, String type);
+
+    List<MedicalProcedure> searchByNameStartsWith(String doctorId, String prefix, String type);
+
+    List<MedicalProcedure> searchByNameContains(String doctorId, String substring, String type);
+
+    List<MedicalProcedure> searchByMobile(String doctorId, String mobile, String type);
+
+    List<MedicalProcedure> searchByDoctorIdWithDetails(String doctorId, String type);
+
+    List<MedicalProcedure> searchByNameExactMatch(String doctorId, String name, String type);
+
+    boolean doctorExists(String doctorId);
+
+    Prescription getPrescriptionWithDetails(String prescriptionId);
+
+    MedicalProcedure getProcedureWithLogs(String procedureId);
+}

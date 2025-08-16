@@ -1,0 +1,46 @@
+package com.infinite.ejb.provider.dao;
+
+import java.sql.SQLException;
+import java.sql.Time;
+import java.util.Date;
+import java.util.List;
+
+import com.infinite.ejb.provider.model.DoctorAvailability;
+import com.infinite.ejb.provider.model.Doctors;
+
+public interface DoctorAvailabilityDao {
+    
+    String addAvailability(DoctorAvailability availability) throws ClassNotFoundException, SQLException;
+    
+    List<DoctorAvailability> getAvailabilityByDoctor(String doctorId) throws ClassNotFoundException, SQLException;
+    
+    List<DoctorAvailability> getAvailabilityByDate(Date selectedDate) throws ClassNotFoundException, SQLException;
+    
+    String updateAvailability(DoctorAvailability availability) throws ClassNotFoundException, SQLException;
+    
+    String generateAvailabilityId() throws ClassNotFoundException, SQLException;
+    
+    boolean isDoctorUnderProvider(String doctorId) throws ClassNotFoundException, SQLException;
+    
+    Doctors getDoctorById(String doctorId) throws ClassNotFoundException, SQLException;
+    
+    boolean existsAvailability(String doctorId, Date availableDate) throws ClassNotFoundException, SQLException;
+    
+    List<DoctorAvailability> getAvailabilityByDateAndDoctor(Date selectedDate, String doctorId) 
+            throws ClassNotFoundException, SQLException;
+
+	boolean isAvailabilityExists(String doctorId, Date availableDate, Time startTime, Time endTime)
+			throws ClassNotFoundException, SQLException;
+
+	boolean deleteAvailabilityById(String availabilityId) throws ClassNotFoundException, SQLException;
+
+	List<Date> getFutureAvailableDatesByDoctor(String doctorId) throws ClassNotFoundException, SQLException;
+
+	boolean deleteAvailabilityByDoctorAndDate(String doctorId, Date date, Time startTime, Time endTime)
+			throws ClassNotFoundException, SQLException;
+
+	boolean deleteRecurringAvailability(String baseAvailabilityId) throws ClassNotFoundException, SQLException;
+
+	boolean deleteAvailabilityWithAppointments(String availabilityId, String reason)
+			throws ClassNotFoundException, SQLException;
+}

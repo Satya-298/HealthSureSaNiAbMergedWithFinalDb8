@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="com.infinite.ejb.provider.bean.DoctorAvailabilityEjbImpl"/>
+    <fullyQualifiedTypeName name="com.infinite.jsf.util.DoctorAvailabilityConverter"/>
+    <fullyQualifiedTypeName name="com.infinite.ejb.provider.model.DoctorAvailability"/>
+    <fullyQualifiedTypeName name="com.infinite.ejb.provider.model.Doctors"/>
+    <fullyQualifiedTypeName name="java.sql.Connection"/>
+    <fullyQualifiedTypeName name="java.sql.PreparedStatement"/>
+    <fullyQualifiedTypeName name="org.hibernate.tool.hbm2ddl.ConnectionHelper"/>
+    <fullyQualifiedTypeName name="java.sql.ResultSet"/>
+    <fullyQualifiedTypeName name="javax.servlet.http.HttpServletRequest"/>
+    <fullyQualifiedTypeName name="com.infinite.ejb.provider.model.AvailableStatus"/>
+    <fullyQualifiedTypeName name="com.infinite.jsf.provider.model.AvailableStatus"/>
+    <fullyQualifiedTypeName name="com.infinite.jsf.provider.model.SlotType"/>
+    <fullyQualifiedTypeName name="java.sql.Time"/>
+    <fullyQualifiedTypeName name="javax.ejb.Remote"/>
+    <fullyQualifiedTypeName name="java.io.Serializable"/>
+    <fullyQualifiedTypeName name="com.infinite.jsf.provider.daoImpl.ProviderDaoImpl"/>
+</qualifiedTypeNameHistroy>

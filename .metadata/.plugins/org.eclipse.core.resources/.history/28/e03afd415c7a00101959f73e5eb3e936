@@ -1,0 +1,61 @@
+package com.infinite.ejb.provider.dao;
+
+import com.infinite.ejb.provider.model.MedicalProcedure;
+import com.infinite.ejb.provider.model.Prescription;
+import java.util.List;
+
+public interface MedicalHistoryDao {
+
+    List<MedicalProcedure> searchByHid(String doctorId, String hid, String type);
+
+    List<MedicalProcedure> searchByNameStartsWith(String doctorId, String prefix, String type);
+
+    List<MedicalProcedure> searchByNameContains(String doctorId, String substring, String type);
+
+    /**
+     * Searches for medical procedures by patient mobile number
+     * @param doctorId The ID of the doctor
+     * @param mobile The mobile number to search for
+     * @param type The type of procedure
+     * @return List of matching medical procedures
+     */
+    List<MedicalProcedure> searchByMobile(String doctorId, String mobile, String type);
+
+    /**
+     * Gets all medical procedures for a specific doctor with details
+     * @param doctorId The ID of the doctor
+     * @param type The type of procedure
+     * @return List of medical procedures for the doctor
+     */
+    List<MedicalProcedure> searchByDoctorIdWithDetails(String doctorId, String type);
+
+    /**
+     * Searches for medical procedures by exact patient name match
+     * @param doctorId The ID of the doctor
+     * @param name The exact name to match
+     * @param type The type of procedure
+     * @return List of matching medical procedures
+     */
+    List<MedicalProcedure> searchByNameExactMatch(String doctorId, String name, String type);
+
+    /**
+     * Checks if a doctor exists in the system
+     * @param doctorId The ID of the doctor to check
+     * @return true if the doctor exists, false otherwise
+     */
+    boolean doctorExists(String doctorId);
+
+    /**
+     * Gets a prescription with all its details including medicines and tests
+     * @param prescriptionId The ID of the prescription
+     * @return The prescription with all details
+     */
+    Prescription getPrescriptionWithDetails(String prescriptionId);
+
+    /**
+     * Gets a medical procedure with all its daily logs
+     * @param procedureId The ID of the procedure
+     * @return The procedure with all its logs
+     */
+    MedicalProcedure getProcedureWithLogs(String procedureId);
+}

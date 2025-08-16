@@ -1,0 +1,46 @@
+package com.infinite.jsf.util;
+
+import java.sql.Time;
+import java.util.Date;
+import javax.faces.component.UIComponent;
+import javax.faces.context.FacesContext;
+import javax.faces.convert.Converter;
+import javax.faces.convert.FacesConverter;
+
+@FacesConverter("timeConverter")
+public class TimeConverter implements Converter {
+
+    @Override
+    public Object getAsObject(FacesContext context, UIComponent component, String value) {
+        try {
+            if (value == null || value.isEmpty()) {
+                return null;
+            }
+            // Parse string to java.util.Date
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm");
+            Date date = sdf.parse(value);
+            // Convert to java.sql.Time
+            return new Time(date.getTime());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid time format. Please use HH:mm format.");
+        }
+    }
+
+    @Override
+    public String getAsString(FacesContext context, UIComponent component, Object value) {
+        if (value == null) {
+            return "";
+        }
+        if (value instanceof Time) {
+            // Format java.sql.Time to string
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm");
+            return sdf.format((Time) value);
+        } else if (value instanceof Date) {
+            // Handle java.util.Date if needed
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm");
+            return sdf.format((Date) value);
+        } else {
+            throw new IllegalArgumentException("Value must be of type java.sql.Time or java.util.Date");
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="false"/>
+		<list key="findhistory">
+			<item value="procedurecontroller"/>
+			<item value="insurancecontr"/>
+			<item value="glo"/>
+			<item value="findbysu"/>
+			<item value="SubscribedMember.findBySubscribeId"/>
+			<item value="resetSection"/>
+			<item value="APPXXX"/>
+			<item value="MedicineType.valueOf(type.toLowerCase()"/>
+			<item value="logged"/>
+			<item value="MedicineType.valueOf"/>
+			<item value="getNotes"/>
+			<item value="maxAl"/>
+			<item value="global"/>
+			<item value="globalonly"/>
+			<item value="deactivateSuccess"/>
+		</list>
+	</section>
+</section>

@@ -1,0 +1,5 @@
+package com.infinite.jsf.provider.dao;
+
+public interface ProviderOtpDao {
+
+}
